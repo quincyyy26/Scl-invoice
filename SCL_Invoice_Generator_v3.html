@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCL Invoice Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b10;--card:#0e0e15;--card2:#171722;--line:#262633;--txt:#f4f4f8;--mut:#9a9ab0;--acc:#7c3aed;--acc2:#c4b5fd;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#cdb6f5 0%,#a99cec 32%,#82b2ea 66%,#5fd3cf 100%) fixed;-webkit-font-smoothing:antialiased}
+.appbar{position:sticky;top:10px;z-index:10;max-width:1200px;margin:10px auto 0;width:calc(100% - 20px);background:#0b0b10e8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #2a2a38;border-radius:999px;padding:8px 8px 8px 10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px #1b0f4a33}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}.mark{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.brand b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+.appbar>.muted{padding-right:12px;font-size:10px;letter-spacing:1.5px;font-weight:600}
+.wrap{max-width:1200px;margin:14px auto 28px;padding:14px;width:calc(100% - 20px);border:1px solid #ffffff66;background:#ffffff2e;border-radius:28px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 4px 18px;gap:12px;flex-wrap:wrap}
+.heading h1{font-size:clamp(26px,6vw,38px);margin:0 0 8px;font-weight:800;color:#fff;letter-spacing:-.5px;font-style:italic;text-shadow:0 2px 12px #4c1d9540}
+.hl{background:var(--acc);padding:0 .3em;border-radius:10px;font-style:normal;display:inline-block}
+.heading p{margin:0;color:#2b1d52;font-size:14px;max-width:46ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px #120a3340;min-width:0}
+.panel.wide{grid-column:1/-1}
+.panel h2{font-size:16px;margin:0 0 16px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.editor .panel:not(.wide) .grid{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:600;color:var(--mut)}
+input,select,textarea{font:14px Inter,"Segoe UI",Arial;color:var(--txt);color-scheme:dark}
+.field input,.field select,.field textarea{width:100%;border:1px solid #2c2c3b;border-radius:12px;padding:11px 12px;background:var(--card2);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus,.items input:focus,.items select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c3aed44}
+.field textarea{resize:vertical;min-height:64px}
+.muted{color:var(--mut);font-size:12px}
+.items{width:100%;border-collapse:collapse}.items th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:8px 5px;border-bottom:1px solid var(--line)}
+.items td{padding:7px 4px;border-bottom:1px solid #1d1d28;vertical-align:middle}
+.items input,.items select{width:100%;min-width:0;padding:9px;border:1px solid #2c2c3b;border-radius:10px;font-size:13px;background:var(--card2);outline:none}
+.items .qty{width:64px}.items .unit{width:70px}.items .price{width:112px}.items .amount{font-size:13px;font-weight:700;white-space:nowrap;color:var(--acc2)}
+.iconbtn{border:0;background:#1f1f2b;color:#b8b8cc;cursor:pointer;font-size:18px;width:34px;height:34px;border-radius:50%}
+.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;min-height:42px}
+.btn:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--acc);color:#fff}.outlined{background:#1b1b26;border:1px solid #2c2c3a;color:#e8e8f0}.soft{background:#241a3d;color:var(--acc2)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.totals{margin-left:auto;max-width:340px;margin-top:15px;background:var(--card2);border-radius:16px;padding:12px 16px}
+.totalrow{display:flex;justify-content:space-between;padding:6px 0;color:var(--mut);font-size:13px}.totalrow b{color:var(--txt)}
+.totalrow.grand{border-top:1px solid #2a2a38;margin-top:5px;padding-top:12px;font-weight:700;color:#fff;font-size:17px}
+.totalrow.dp,.totalrow.dp b{color:var(--acc2);font-weight:700}
+.checks{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.checks label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--txt);font-size:14px;font-weight:500}
+.checks input{accent-color:var(--acc);width:18px;height:18px}
+.sig{border:1px dashed #6d5bd0;border-radius:14px;background:#f4f2ff;touch-action:none;width:100%;max-width:340px;height:120px;display:block}
+.help{background:var(--card2);border-radius:14px;padding:12px;font-size:12px;line-height:1.6;color:#b4b4c8;margin-top:12px}.help b{color:#fff}
+.qrprev{max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:10px;display:none;background:#fff}
+details.panel summary{font-weight:700;font-size:16px;cursor:pointer}details.panel[open] summary{margin-bottom:16px}
+.preview{position:sticky;top:76px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px;box-shadow:0 10px 30px #120a3340}
+.paper{border-radius:14px;padding:22px;background:#fff;color:#202124}
+.pvtop{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #1d4e89;padding-bottom:14px}
+.pvbrand{font-weight:800;font-size:20px;color:#174b80}.pvbrand small{display:block;font-size:9px;letter-spacing:1.3px;color:#6b7e93;margin-top:3px}
+.tag{font-size:10px;letter-spacing:1.2px;color:#1976d2;font-weight:700}.invno{font-size:13px;font-weight:700;margin-top:5px}
+.pvsec{margin-top:16px}.pvlabel{font-size:9px;color:#7c8795;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:5px}
+.pvvalue{font-size:11px;line-height:1.6;color:#263445}
+.pvtable{width:100%;border-collapse:collapse;margin-top:6px}.pvtable th{font-size:9px;text-align:left;color:#687587;padding:7px 3px;border-bottom:1px solid #dce3ec}
+.pvtable td{font-size:10px;padding:8px 3px;border-bottom:1px solid #edf0f4;vertical-align:top}
+.pvtable td:last-child,.pvtable th:last-child{text-align:right}
+.pvtable .cat td{background:#f4f7fb;font-weight:700;font-size:9px;color:#174b80;letter-spacing:.6px;text-transform:uppercase}
+.pvtotal{width:70%;margin-left:auto;margin-top:12px}.pvtotal div{display:flex;justify-content:space-between;font-size:10px;padding:3px 0}
+.pvtotal .grand{font-size:13px;font-weight:800;border-top:1px solid #ccd5e0;padding-top:7px;margin-top:4px}
+.pvpay{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:10px;line-height:1.6;color:#263445}
+.pvpay img{width:80px;height:80px;object-fit:contain;border:1px solid #e5eaf0;border-radius:6px}
+.pvfoot{border-top:1px solid #e5eaf0;margin-top:16px;padding-top:12px;font-size:9.5px;line-height:1.6;color:#596779}
+.sigbox{text-align:center;min-width:120px}.sigbox img{height:48px;display:block;margin:4px auto}
+.status{display:inline-block;border-radius:30px;padding:5px 9px;background:#fff4df;color:#996000;font-size:10px;font-weight:700;margin-top:8px}
+.stamp{display:inline-block;margin-top:9px;padding:5px 9px;border:1px solid #16845b;color:#16845b;border-radius:5px;font-size:9px;font-weight:800;letter-spacing:1px}
+.previewbuttons{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.previewbuttons button{flex:1;padding:11px 8px}
+.footer{text-align:center;color:#2b1d52b3;font-size:11px;padding:14px 0 2px}
+.dock{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.preview{position:static}.paper{max-width:560px;margin:auto}
+.dock{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px;padding:8px;border-radius:999px;background:#0b0b10ee;border:1px solid #2a2a38;z-index:20;box-shadow:0 10px 30px #0006;backdrop-filter:blur(10px)}
+body{padding-bottom:96px}.previewbuttons .x-pdf,.previewbuttons .x-img{display:none}}
+@media(max-width:620px){.editor{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+.wrap{padding:8px;border-radius:22px}.panel{padding:16px;border-radius:18px}.appbar>.muted{display:none}
+input,select,textarea{font-size:16px!important}
+.items thead{display:none}.items,.items tbody{display:block}
+.items tr{display:grid;grid-template-columns:1fr 1fr 1.5fr auto;grid-template-areas:"cat cat cat del" "desc desc desc desc" "qty unit price price" "amt amt amt amt";gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.items td{display:block;padding:0;border:0}
+.items td:nth-child(1){grid-area:cat}.items td:nth-child(2){grid-area:desc}.items td:nth-child(3){grid-area:qty}.items td:nth-child(4){grid-area:unit}.items td:nth-child(5){grid-area:price}.items td:nth-child(6){grid-area:amt;text-align:right;font-size:15px!important}.items td:nth-child(7){grid-area:del}
+.items td:nth-child(3)::before{content:"Qty"}.items td:nth-child(4)::before{content:"Satuan"}.items td:nth-child(5)::before{content:"Harga satuan (Rp)"}
+.items td::before{display:block;font-size:10px;color:var(--mut);margin-bottom:3px}
+.items .qty,.items .unit,.items .price{width:100%}
+.totals{max-width:none}.heading .actions{width:100%}.heading .actions .btn{flex:1}}
+@media print{body{background:#fff}.appbar,.heading,.editor,.previewbuttons,.footer,.dock{display:none!important}.wrap{margin:0;padding:0;max-width:none;border:0;background:none}.layout{display:block}.preview{position:static;background:none;border:0;padding:0;box-shadow:none}.paper{padding:12mm;min-height:270mm}.status{display:none}@page{size:A4;margin:0}}
+.sheet{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
+.sheet>div{background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 6px;font-size:16px}.sheet p{margin:0 0 12px;font-size:12px;color:var(--mut);line-height:1.5}.sheet img{width:100%;border-radius:12px;background:#fff;margin-bottom:12px}
+.sheet .actions .btn{flex:1;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="brand"><div class="mark">SCL</div><div><b id="hdName">Surya Cita Laksana</b><small>Water Heater & Plumbing</small></div></div><span class="muted">INVOICE WORKSPACE</span></header>
+<main class="wrap">
+<div class="heading"><div><h1><i>Invoice</i> <span class="hl">generator</span></h1><p>Buat tagihan jasa, spare part, dan material, lalu simpan sebagai PDF atau gambar.</p></div>
+<div class="actions"><button class="btn outlined" id="reset">Invoice baru</button><button class="btn primary x-pdf">⬇ Simpan PDF</button></div></div>
+<div class="layout">
+<section class="editor">
+
+<details class="panel wide"><summary>⚙ Profil usaha (tersimpan di perangkat ini)</summary>
+<div class="grid">
+<div class="field"><label>Nama usaha</label><input id="pName" value="Surya Cita Laksana"></div>
+<div class="field"><label>Singkatan / logo teks</label><input id="pShort" value="SCL"></div>
+<div class="field"><label>Bidang usaha</label><input id="pTag" value="Water Heater & Plumbing"></div>
+<div class="field"><label>Telepon</label><input id="pPhone" value="0895414324759"></div>
+<div class="field full"><label>Alamat</label><textarea id="pAddr">Jln Sewugalur, Karangsewu, Galur, Kulon Progo, DI Yogyakarta 55661</textarea></div>
+<div class="field"><label>Rekening 1</label><input id="pBank1" value="BCA 8025509184 a.n. Farhan Ardiansyah"></div>
+<div class="field"><label>Rekening 2</label><input id="pBank2" value="BRI 015201024799531 a.n. Farhan Ardiansyah"></div>
+<div class="field"><label>Nama penandatangan</label><input id="pSigner" value="Farhan Ardiansyah"></div>
+<div class="field"><label>Garansi default (hari)</label><input id="pWarranty" type="number" min="0" value="30"></div>
+<div class="field full"><label>Gambar QRIS (opsional)</label><input id="qrFile" type="file" accept="image/*"><img id="qrPrev" class="qrprev" alt="QRIS"></div>
+</div><div class="actions" style="margin-top:14px"><button class="btn soft" id="saveProfile">Simpan profil</button></div></details>
+
+<div class="panel"><h2>01 · Informasi invoice</h2><div class="grid">
+<div class="field"><label>Nomor invoice</label><input id="invoiceNo"></div>
+<div class="field"><label>Tanggal invoice</label><input id="date" type="date"></div>
+<div class="field"><label>Jatuh tempo / pelunasan</label><input id="due" type="date"></div>
+<div class="field"><label>Status pembayaran</label><select id="status"><option>DP belum dibayar</option><option>DP sudah dibayar</option><option>Lunas</option></select></div>
+</div></div>
+
+<div class="panel"><h2>02 · Data klien</h2><div class="grid">
+<div class="field"><label>Nama klien / perusahaan</label><input id="client" placeholder="Nama pelanggan"></div>
+<div class="field"><label>Nomor telepon klien</label><input id="clientPhone" placeholder="08xxxxxxxxxx"></div>
+<div class="field full"><label>Alamat lokasi pekerjaan</label><textarea id="clientAddress" placeholder="Alamat pemasangan atau lokasi proyek"></textarea></div>
+</div></div>
+
+<div class="panel wide"><h2>03 · Rincian pekerjaan / barang</h2>
+<div style="overflow-x:auto"><table class="items"><thead><tr><th>Kategori</th><th style="width:34%">Deskripsi</th><th>Qty</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Jumlah</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions" style="margin-top:13px"><button class="btn soft" data-add="Jasa">＋ Jasa</button><button class="btn soft" data-add="Spare part">＋ Spare part</button><button class="btn soft" data-add="Material">＋ Material</button></div>
+<div class="grid" style="margin-top:18px">
+<div class="field"><label>Diskon (Rp)</label><input id="discount" type="number" min="0" value="0"></div>
+<div class="field"><label>Biaya tambahan (Rp)</label><input id="extra" type="number" min="0" value="0"></div>
+<div class="field full"><div class="checks"><label><input type="checkbox" id="ppnOn"> Kenakan PPN 11%</label></div></div>
+<div class="field full"><label>Catatan pekerjaan (opsional)</label><textarea id="notes" placeholder="Contoh: Pemasangan di kamar mandi lantai 2."></textarea></div>
+<div class="field"><label>Garansi pekerjaan (hari, 0 = tidak tampil)</label><input id="warranty" type="number" min="0" value="30"></div>
+</div>
+<div class="totals">
+<div class="totalrow"><span>Subtotal</span><b id="subtotal">Rp0</b></div>
+<div class="totalrow"><span>Diskon</span><b id="discountView">− Rp0</b></div>
+<div class="totalrow"><span>Biaya tambahan</span><b id="extraView">Rp0</b></div>
+<div class="totalrow" id="ppnRow" style="display:none"><span>PPN 11%</span><b id="ppnView">Rp0</b></div>
+<div class="totalrow grand"><span>Total tagihan</span><b id="grand">Rp0</b></div>
+<div class="totalrow dp"><span>DP <span id="dpPctLbl">50</span>%</span><b id="dp">Rp0</b></div>
+<div class="totalrow"><span>Sisa pelunasan</span><b id="balance">Rp0</b></div></div></div>
+
+<div class="panel"><h2>04 · Pembayaran</h2>
+<div class="field full"><label>Metode pembayaran yang ditampilkan</label><div class="checks"><label><input type="checkbox" class="meth" value="Transfer" checked> Transfer</label><label><input type="checkbox" class="meth" value="QRIS"> QRIS</label><label><input type="checkbox" class="meth" value="Cash" checked> Cash</label></div></div>
+<div class="grid" style="margin-top:14px">
+<div class="field"><label>Persentase DP (%)</label><input id="dpPct" type="number" min="0" max="100" value="50"></div>
+<div class="field"><label>Jumlah sudah dibayar (Rp)</label><input id="paid" type="number" min="0" value="0"></div>
+</div>
+<div class="field full" style="margin-top:14px"><div class="checks"><label><input type="checkbox" id="termsOn" checked> Tampilkan ketentuan pembayaran di invoice</label></div><textarea id="terms">DP 50% dibayarkan setelah kesepakatan proyek. Pelunasan dilakukan setelah pekerjaan selesai.</textarea></div></div>
+
+<div class="panel"><h2>05 · Tanda tangan</h2>
+<canvas id="sig" class="sig" width="640" height="240"></canvas>
+<div class="actions" style="margin-top:10px"><button class="btn outlined" id="sigClear">Hapus</button><button class="btn soft" id="sigSave">Simpan sebagai default</button></div>
+<p class="muted">Gambar tanda tangan dengan jari atau mouse. Nama penandatangan diatur di Profil usaha.</p></div>
+</section>
+
+<aside class="preview"><div class="paper" id="paper">
+<div class="pvtop"><div><div class="pvbrand"><span id="pvShort">SCL</span><small id="pvName">SURYA CITA LAKSANA</small></div><div class="pvvalue" style="margin-top:8px" id="pvBiz"></div></div>
+<div style="text-align:right"><div class="tag">INVOICE</div><div class="invno" id="pvNo"></div><div class="pvvalue" id="pvDate"></div><span class="status" id="pvStatus"></span></div></div>
+<div class="pvsec"><div class="pvlabel">Ditagihkan kepada</div><div class="pvvalue" id="pvClient"></div></div>
+<div class="pvsec"><div class="pvlabel">Rincian pekerjaan</div><table class="pvtable"><thead><tr><th>Deskripsi</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody id="pvRows"></tbody></table></div>
+<div class="pvtotal"><div><span>Subtotal</span><b id="pvSub"></b></div><div><span>Diskon</span><b id="pvDisc"></b></div><div><span>Biaya tambahan</span><b id="pvExtra"></b></div><div id="pvPpnRow" style="display:none"><span>PPN 11%</span><b id="pvPpn"></b></div><div class="grand"><span>Total</span><b id="pvGrand"></b></div><div><span id="pvDpLbl">DP 50%</span><b id="pvDp"></b></div><div><span>Sudah dibayar</span><b id="pvPaid"></b></div><div><span>Sisa tagihan</span><b id="pvBal"></b></div></div>
+<div class="pvpay"><img id="pvQr" alt="QRIS" style="display:none"><div id="pvPay"></div></div>
+<div class="pvfoot"><div id="pvTerms"></div><div id="pvNotes" style="margin-top:8px"></div><div id="pvWar" style="margin-top:6px"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px"><div style="max-width:55%">Terima kasih telah mempercayakan pekerjaan kepada <span id="pvThanks">SCL</span>.</div><div class="sigbox">Hormat kami,<img id="pvSig" alt="" style="display:none"><div style="height:30px" id="pvSigGap"></div><b id="pvSigner"></b></div></div><div id="pvStamp"></div></div>
+</div>
+<div class="previewbuttons"><button class="btn primary x-pdf">⬇ PDF</button><button class="btn soft x-img">🖼 Gambar</button><button class="btn outlined" id="copy">Salin</button></div></aside>
+</div>
+<div class="footer" id="ft"></div>
+
+</main>
+<div class="dock"><button class="btn primary x-pdf">⬇ PDF</button><button class="btn soft x-img">🖼 Gambar</button></div>
+<div class="sheet" id="sheet"><div><h3 id="shT">Berkas siap</h3><p>Jika unduhan tidak muncul otomatis, gunakan tombol di bawah. Pada gambar, tahan lama lalu pilih simpan.</p><img id="shImg" alt="" style="display:none"><div class="actions"><a class="btn primary" id="shDl">Unduh</a><a class="btn soft" id="shOpen" target="_blank" rel="noopener">Buka</a><button class="btn outlined" id="shShare" style="display:none">Bagikan</button><button class="btn outlined" id="shClose">Tutup</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const dfmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const PF=['pName','pShort','pTag','pPhone','pAddr','pBank1','pBank2','pSigner','pWarranty'];
+let qr=LS.get('scl_qr')||'',sigData=LS.get('scl_sig')||'';
+const CATS=['Jasa','Spare part','Material'],UNITS={'Jasa':'jasa','Spare part':'pcs','Material':'pcs'};
+
+function loadProfile(){try{const p=JSON.parse(LS.get('scl_profile')||'{}');PF.forEach(k=>{if(p[k]!==undefined)$(k).value=p[k]});}catch(e){}$('warranty').value=$('pWarranty').value;if(qr){$('qrPrev').src=qr;$('qrPrev').style.display='block'}}
+function saveProfile(){const p={};PF.forEach(k=>p[k]=$(k).value);LS.set('scl_profile',JSON.stringify(p));LS.set('scl_qr',qr);alert('Profil usaha disimpan di perangkat ini.')}
+function makeNo(){const d=new Date(),n=(+LS.get('scl_seq')||0)+1;return `SCL/INV/${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(n).padStart(3,'0')}`}
+
+function addRow(cat='Jasa',desc='',qty=1,unit,price=0){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><select class="cat">${CATS.map(c=>`<option${c===cat?' selected':''}>${c}</option>`).join('')}</select></td><td><input class="desc" placeholder="Nama jasa / spare part / material"></td><td><input class="qty" type="number" min="0" step="0.01"></td><td><input class="unit"></td><td><input class="price" type="number" min="0"></td><td class="amount">Rp0</td><td><button class="iconbtn del" title="Hapus">×</button></td>`;
+ tr.querySelector('.desc').value=desc;tr.querySelector('.qty').value=qty;tr.querySelector('.unit').value=unit||UNITS[cat];tr.querySelector('.price').value=price;
+ tr.querySelector('.cat').addEventListener('change',e=>{tr.querySelector('.unit').value=UNITS[e.target.value];update()});
+ tr.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',update));
+ tr.querySelector('.del').onclick=()=>{tr.remove();update()};
+ $('rows').appendChild(tr);update();
+}
+function items(){return[...$('rows').children].map(r=>{const q=+r.querySelector('.qty').value||0,p=+r.querySelector('.price').value||0;return{cat:r.querySelector('.cat').value,desc:r.querySelector('.desc').value||'Item',q,unit:r.querySelector('.unit').value,p,a:q*p,tr:r}})}
+function calc(){
+ const it=items(),sub=it.reduce((s,i)=>s+i.a,0),disc=Math.max(0,+$('discount').value||0),extra=Math.max(0,+$('extra').value||0);
+ const base=Math.max(0,sub-disc+extra),ppn=$('ppnOn').checked?Math.round(base*.11):0,total=base+ppn;
+ const pct=Math.min(100,Math.max(0,+$('dpPct').value||0)),dp=Math.round(total*pct/100),paid=Math.max(0,+$('paid').value||0);
+ return{it,sub,disc,extra,ppn,total,pct,dp,paid,bal:Math.max(0,total-paid)}
+}
+function update(){
+ const c=calc();c.it.forEach(i=>i.tr.querySelector('.amount').textContent=rp(i.a));
+ $('subtotal').textContent=rp(c.sub);$('discountView').textContent='− '+rp(c.disc);$('extraView').textContent=rp(c.extra);
+ $('ppnRow').style.display=c.ppn?'flex':'none';$('ppnView').textContent=rp(c.ppn);$('grand').textContent=rp(c.total);
+ $('dpPctLbl').textContent=c.pct;$('dp').textContent=rp(c.dp);$('balance').textContent=rp(c.bal);
+ // preview
+ $('hdName').textContent=$('pName').value;$('pvShort').textContent=$('pShort').value;$('pvName').textContent=$('pName').value.toUpperCase();$('pvThanks').textContent=$('pShort').value||$('pName').value;
+ $('pvBiz').innerHTML=esc($('pTag').value)+'<br>'+esc($('pAddr').value).replace(/\n/g,'<br>')+'<br>Telp. '+esc($('pPhone').value);
+ $('pvNo').textContent=$('invoiceNo').value;$('pvDate').innerHTML='Tanggal: '+dfmt($('date').value)+'<br>Jatuh tempo: '+dfmt($('due').value);$('pvStatus').textContent=$('status').value;
+ $('pvClient').innerHTML='<b>'+esc($('client').value||'Nama klien')+'</b><br>'+esc($('clientPhone').value)+(($('clientPhone').value)?'<br>':'')+esc($('clientAddress').value||'Alamat lokasi pekerjaan').replace(/\n/g,'<br>');
+ let h='';CATS.forEach(cat=>{const g=c.it.filter(i=>i.cat===cat);if(!g.length)return;h+=`<tr class="cat"><td colspan="4">${cat}</td></tr>`+g.map(i=>`<tr><td>${esc(i.desc)}</td><td>${i.q} ${esc(i.unit)}</td><td>${rp(i.p)}</td><td>${rp(i.a)}</td></tr>`).join('')});
+ $('pvRows').innerHTML=h;
+ $('pvSub').textContent=rp(c.sub);$('pvDisc').textContent='− '+rp(c.disc);$('pvExtra').textContent=rp(c.extra);$('pvPpnRow').style.display=c.ppn?'flex':'none';$('pvPpn').textContent=rp(c.ppn);
+ $('pvGrand').textContent=rp(c.total);$('pvDpLbl').textContent='DP '+c.pct+'%';$('pvDp').textContent=rp(c.dp);$('pvPaid').textContent=rp(c.paid);$('pvBal').textContent=rp(c.bal);
+ const m=[...document.querySelectorAll('.meth:checked')].map(x=>x.value);
+ let pay='<b>Metode pembayaran: '+(m.join(' / ')||'-')+'</b>';
+ if(m.includes('Transfer'))pay+='<br>'+esc($('pBank1').value)+'<br>'+esc($('pBank2').value);
+ if(m.includes('QRIS')&&!qr)pay+='<br><i>(Unggah gambar QRIS di Profil usaha)</i>';
+ $('pvPay').innerHTML=pay;$('pvQr').style.display=(m.includes('QRIS')&&qr)?'block':'none';if(qr)$('pvQr').src=qr;
+ $('terms').style.display=$('termsOn').checked?'':'none';const tt=$('terms').value.trim();$('pvTerms').innerHTML=$('termsOn').checked&&tt?'<b>Ketentuan:</b> '+esc(tt).replace(/\n/g,'<br>'):'';LS.set('scl_terms',JSON.stringify({on:$('termsOn').checked,t:$('terms').value}));
+ $('pvNotes').innerHTML=$('notes').value?'<b>Catatan:</b> '+esc($('notes').value).replace(/\n/g,'<br>'):'';
+ const w=+$('warranty').value||0;$('pvWar').innerHTML=w?'<b>Garansi pekerjaan:</b> '+w+' hari sejak pekerjaan selesai.':'';
+ $('pvSigner').textContent=$('pSigner').value;$('pvSig').style.display=sigData?'block':'none';$('pvSigGap').style.display=sigData?'none':'block';if(sigData)$('pvSig').src=sigData;
+ $('pvStamp').innerHTML=$('status').value==='Lunas'?'<div class="stamp">LUNAS · TERIMA KASIH</div>':'';
+ $('ft').textContent=$('pName').value+' · '+$('pTag').value;
+}
+
+// signature pad
+const cv=$('sig'),cx=cv.getContext('2d');let drawing=false;
+cx.lineWidth=4;cx.lineCap='round';cx.strokeStyle='#172b4d';
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke()});
+const endDraw=()=>{if(!drawing)return;drawing=false;sigData=cv.toDataURL('image/png');update()};
+cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+$('sigClear').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);sigData='';update()};
+$('sigSave').onclick=()=>{if(!sigData)return alert('Gambar tanda tangan dulu.');LS.set('scl_sig',sigData);alert('Tanda tangan disimpan sebagai default.')};
+if(sigData){const im=new Image();im.onload=()=>cx.drawImage(im,0,0,cv.width,cv.height);im.src=sigData}
+
+// events
+$('qrFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{qr=r.result;$('qrPrev').src=qr;$('qrPrev').style.display='block';update()};r.readAsDataURL(f)};
+$('saveProfile').onclick=saveProfile;
+document.querySelectorAll('input:not(#qrFile),select,textarea').forEach(x=>{if(!x.closest('#rows'))x.addEventListener('input',update)});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addRow(b.dataset.add));
+// ekspor (tanpa pustaka luar)
+const FF='Inter,"Segoe UI",Roboto,Arial,sans-serif';
+const load=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function wrap(g,t,w){const o=[];String(t).split('\n').forEach(p=>{let l='';p.split(' ').forEach(wd=>{const n=l?l+' '+wd:wd;if(l&&g.measureText(n).width>w){o.push(l);l=wd}else l=n});o.push(l)});return o}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const BRK=[];
+function paint(g,W,im){
+ BRK.length=0;const P=28,c=calc(),m=[...document.querySelectorAll('.meth:checked')].map(x=>x.value);let y=P;
+ const tx=(t,x,y0,sz,wt,col,al,mw)=>{g.font=`${wt} ${sz}px ${FF}`;g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='top';const ls=wrap(g,t,mw||1e9);ls.forEach((l,i)=>g.fillText(l,x,y0+i*sz*1.55));return ls.length*sz*1.55};
+ const ln=(y0,col,w)=>{g.fillStyle=col;g.fillRect(P,y0,W-2*P,w||1)};
+ let hl=tx($('pShort').value,P,y,22,800,'#174b80');hl+=tx($('pName').value.toUpperCase(),P,y+hl,9,700,'#6b7e93');
+ const bh=tx($('pTag').value+'\n'+$('pAddr').value+'\nTelp. '+$('pPhone').value,P,y+hl+8,11,400,'#263445','left',290);
+ let ry=y;tx('INVOICE',W-P,ry,10,700,'#1976d2','right');ry+=16;tx($('invoiceNo').value,W-P,ry,13,700,'#202124','right');ry+=22;
+ ry+=tx('Tanggal: '+dfmt($('date').value)+'\nJatuh tempo: '+dfmt($('due').value),W-P,ry,11,400,'#263445','right');
+ g.font=`700 10px ${FF}`;const st=$('status').value,sw=g.measureText(st).width+18;g.fillStyle='#fff4df';rr(g,W-P-sw,ry+4,sw,22,11);g.fill();tx(st,W-P-sw/2,ry+9,10,700,'#996000','center');ry+=30;
+ y=Math.max(y+hl+8+bh,ry)+12;ln(y,'#1d4e89',2);y+=18;
+ tx('DITAGIHKAN KEPADA',P,y,9,700,'#7c8795');y+=16;
+ y+=tx(($('client').value||'Nama klien'),P,y,11,700,'#263445')+0;
+ const cl=[$('clientPhone').value,$('clientAddress').value||'Alamat lokasi pekerjaan'].filter(Boolean).join('\n');y+=tx(cl,P,y,11,400,'#263445','left',W-2*P)+16;
+ tx('RINCIAN PEKERJAAN',P,y,9,700,'#7c8795');y+=18;
+ const xq=P+245,xp=W-P-105,xa=W-P;
+ tx('Deskripsi',P,y,9,700,'#687587');tx('Qty',xq,y,9,700,'#687587');tx('Harga',xp,y,9,700,'#687587','right');tx('Jumlah',xa,y,9,700,'#687587','right');y+=18;ln(y,'#dce3ec');y+=2;
+ CATS.forEach(cat=>{const gr=c.it.filter(i=>i.cat===cat);if(!gr.length)return;BRK.push(y);g.fillStyle='#f4f7fb';g.fillRect(P,y,W-2*P,22);tx(cat.toUpperCase(),P+3,y+6,9,700,'#174b80');y+=22;
+  gr.forEach(i=>{const h=tx(i.desc,P+3,y+8,10,400,'#263445','left',230);tx(i.q+' '+i.unit,xq,y+8,10,400,'#263445');tx(rp(i.p),xp,y+8,10,400,'#263445','right');tx(rp(i.a),xa,y+8,10,400,'#263445','right');y+=Math.max(h,16)+16;ln(y-1,'#edf0f4');BRK.push(y)})});
+ y+=12;BRK.push(y);const tw=(W-2*P)*.7,tl=W-P-tw;
+ const row=(a,b,sz,wt)=>{tx(a,tl,y,sz,wt,'#263445');tx(b,xa,y,sz,wt,'#263445','right');y+=sz*1.55+3};
+ row('Subtotal',rp(c.sub),10.5,400);row('Diskon','− '+rp(c.disc),10.5,400);row('Biaya tambahan',rp(c.extra),10.5,400);if(c.ppn)row('PPN 11%',rp(c.ppn),10.5,400);
+ g.fillStyle='#ccd5e0';g.fillRect(tl,y+2,tw,1);y+=9;row('Total',rp(c.total),13,800);row('DP '+c.pct+'%',rp(c.dp),10.5,400);row('Sudah dibayar',rp(c.paid),10.5,400);row('Sisa tagihan',rp(c.bal),10.5,400);
+ y+=10;BRK.push(y);let px=P;if(im.qr){g.drawImage(im.qr,P,y,80,80);px=P+92}
+ let pt='Metode pembayaran: '+(m.join(' / ')||'-');if(m.includes('Transfer'))pt+='\n'+$('pBank1').value+'\n'+$('pBank2').value;
+ const ph=tx(pt,px,y,10,400,'#263445','left',W-P-px);y+=Math.max(ph,im.qr?80:0)+14;
+ BRK.push(y);ln(y,'#e5eaf0');y+=12;
+ if($('termsOn').checked&&$('terms').value.trim())y+=tx('Ketentuan: '+$('terms').value,P,y,9.5,400,'#596779','left',W-2*P)+6;
+ if($('notes').value)y+=tx('Catatan: '+$('notes').value,P,y,9.5,400,'#596779','left',W-2*P)+6;
+ const w=+$('warranty').value||0;if(w)y+=tx('Garansi pekerjaan: '+w+' hari sejak pekerjaan selesai.',P,y,9.5,400,'#596779','left',W-2*P)+6;
+ y+=12;BRK.push(y);const th=tx('Terima kasih telah mempercayakan pekerjaan kepada '+($('pShort').value||$('pName').value)+'.',P,y,9.5,400,'#596779','left',280);
+ const cx2=W-P-65;tx('Hormat kami,',cx2,y,9.5,400,'#596779','center');let sy=y+16;
+ if(im.sig){const h=48,w2=h*im.sig.width/im.sig.height;g.drawImage(im.sig,cx2-w2/2,sy,w2,h);sy+=52}else sy+=40;
+ sy+=tx($('pSigner').value,cx2,sy,9.5,700,'#202124','center');y=Math.max(y+th,sy)+8;
+ if($('status').value==='Lunas'){g.font=`800 9px ${FF}`;const t='LUNAS · TERIMA KASIH',sw2=g.measureText(t).width+18;g.strokeStyle='#16845b';g.lineWidth=1;rr(g,P,y,sw2,22,5);g.stroke();tx(t,P+9,y+7,9,800,'#16845b');y+=30}
+ return y}
+async function snap(){if(document.fonts&&document.fonts.ready)await document.fonts.ready;const W=560,S=3,m=[...document.querySelectorAll('.meth:checked')].map(x=>x.value);
+ const im={qr:m.includes('QRIS')?await load(qr):null,sig:await load(sigData)};
+ const a=document.createElement('canvas');a.width=W;a.height=4000;const h=Math.ceil(paint(a.getContext('2d'),W,im)+24);
+ const c=document.createElement('canvas');c.width=W*S;c.height=h*S;const g=c.getContext('2d');g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,h);paint(g,W,im);return c}
+const fname=()=>('invoice_'+$('invoiceNo').value+'_'+($('client').value||'klien')).replace(/[^\w.-]+/g,'-');
+const bump=()=>LS.set('scl_seq',(+LS.get('scl_seq')||0)+1);
+const u8=d=>Uint8Array.from(atob(d.split(',')[1]),ch=>ch.charCodeAt(0));
+function mkPDF(pages){const en=new TextEncoder(),parts=[],offs=[];let len=0;
+ const push=d=>{const b=typeof d==='string'?en.encode(d):d;parts.push(b);len+=b.length},obj=(n,b)=>{offs[n]=len;push(n+' 0 obj\n'+b+'\nendobj\n')};
+ push('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Kids[${pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')}]/Count ${pages.length}>>`);
+ pages.forEach((p,i)=>{const n=3+3*i,PW=595.28,hh=(p.h*PW/p.w).toFixed(2),cs=`q ${PW} 0 0 ${hh} 0 ${(841.89-hh).toFixed(2)} cm /Im0 Do Q`;
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+  obj(n+1,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  offs[n+2]=len;push(`${n+2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpg.length}>>\nstream\n`);push(p.jpg);push('\nendstream\nendobj\n')});
+ const N=3+3*pages.length,xs=len;push(`xref\n0 ${N}\n0000000000 65535 f \n`+offs.slice(1,N).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xs}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+async function mkPDFfromCanvas(c){const S=3,PH=Math.floor(c.width*841.89/595.28),M=24*S,pages=[],br=BRK.map(v=>v*S);let one=false;
+ if(c.height>PH&&c.height<=PH*1.25){one=true;const f=document.createElement('canvas');f.height=c.height;f.width=Math.ceil(c.height*595.28/841.89);const g=f.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,f.width,f.height);g.drawImage(c,(f.width-c.width)/2,0);c=f}
+ const pg=(st,en,dy)=>{const s=document.createElement('canvas');s.width=c.width;s.height=dy+en-st;const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,s.height);g.drawImage(c,0,st,c.width,en-st,0,dy,c.width,en-st);pages.push({w:s.width,h:s.height,jpg:u8(s.toDataURL('image/jpeg',.92))})};
+ const tot=c.height;if(one||tot<=PH)pg(0,tot,0);else{let st=0;while(st<tot){const dy=st?M:0;if(tot-st<=PH-dy){pg(st,tot,dy);break}
+  const lim=st+PH-dy-M,b=br.filter(v=>v>st+(lim-st)*.3&&v<=lim).pop()||lim;pg(st,b,dy);st=b}}
+ return mkPDF(pages)}
+let curFile=null;
+function deliver(blob,name,showImg){const url=URL.createObjectURL(blob);curFile=new File([blob],name,{type:blob.type});
+ $('shT').textContent=name;const im=$('shImg');im.style.display=showImg?'block':'none';if(showImg)im.src=url;
+ $('shDl').href=url;$('shDl').download=name;$('shOpen').href=url;
+ $('shShare').style.display=(navigator.canShare&&navigator.canShare({files:[curFile]}))?'':'none';$('sheet').classList.add('on');
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();bump()}
+$('shClose').onclick=()=>$('sheet').classList.remove('on');
+$('shShare').onclick=async()=>{try{await navigator.share({files:[curFile],title:curFile.name})}catch(e){}};
+async function run(cls,fn){const bs=[...document.querySelectorAll(cls)],t=bs.map(b=>b.innerHTML);bs.forEach(b=>{b.disabled=true;b.textContent='Memproses…'});
+ try{await fn()}catch(e){alert('Ekspor gagal: '+(e&&e.message||e))}finally{bs.forEach((b,i)=>{b.disabled=false;b.innerHTML=t[i]})}}
+document.querySelectorAll('.x-pdf').forEach(b=>b.onclick=()=>run('.x-pdf',async()=>deliver(await mkPDFfromCanvas(await snap()),fname()+'.pdf',false)));
+document.querySelectorAll('.x-img').forEach(b=>b.onclick=()=>run('.x-img',async()=>{const c=await snap(),bl=await new Promise(r=>c.toBlob(r,'image/png'));deliver(bl,fname()+'.png',true)}));
+$('reset').onclick=()=>{if(!confirm('Mulai invoice baru? Data invoice saat ini akan dikosongkan.'))return;
+ ['client','clientPhone','clientAddress','notes'].forEach(k=>$(k).value='');$('discount').value=0;$('extra').value=0;$('paid').value=0;$('ppnOn').checked=false;$('status').value='DP belum dibayar';
+ $('warranty').value=$('pWarranty').value;$('invoiceNo').value=makeNo();$('rows').innerHTML='';addRow('Jasa','Jasa pemasangan / service');addRow('Spare part','',1);addRow('Material','',1);update()};
+$('copy').onclick=()=>{const c=calc(),t=`INVOICE ${$('invoiceNo').value}\n${$('pName').value}\nKlien: ${$('client').value}\nTanggal: ${dfmt($('date').value)}\nTotal: ${rp(c.total)}\nDP ${c.pct}%: ${rp(c.dp)}\nSudah dibayar: ${rp(c.paid)}\nSisa: ${rp(c.bal)}\n${$('pBank1').value}\n${$('pBank2').value}`;
+ navigator.clipboard.writeText(t).then(()=>alert('Ringkasan invoice disalin.')).catch(()=>alert('Clipboard tidak tersedia.'))};
+
+// init
+loadProfile();try{const t=JSON.parse(LS.get('scl_terms')||'null');if(t){$('termsOn').checked=!!t.on;$('terms').value=t.t}}catch(e){}
+const iso=new Date().toISOString().slice(0,10);$('date').value=iso;$('due').value=iso;$('invoiceNo').value=makeNo();
+addRow('Jasa','Jasa pemasangan / service');addRow('Spare part','',1);addRow('Material','',1);update();
+</script>
+</body></html>
